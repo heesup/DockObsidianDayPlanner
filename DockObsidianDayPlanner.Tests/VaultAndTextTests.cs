@@ -155,19 +155,22 @@ public sealed class ObsidianUriTests
     [Fact]
     public void BuildsALinkToTheDailyNoteWithoutItsExtension()
     {
-        var uri = ObsidianUri.ForNote("Heesup_Obsidian", "diary/2026-12-28.md", noteExists: true);
+        var uri = ObsidianUri.ForNote("MyVault", "diary/2026-12-28.md", noteExists: true);
 
         Assert.Equal(
-            "obsidian://open?vault=Heesup_Obsidian&file=diary/2026-12-28",
+            "obsidian://open?vault=MyVault&file=diary%2F2026-12-28",
             uri);
     }
 
     [Fact]
-    public void EscapesSpacesInTheVaultName()
+    public void EscapesSpacesInTheVaultNameAndPath()
     {
         Assert.Equal(
-            "obsidian://open?vault=My%20Vault&file=Note",
-            ObsidianUri.ForNote("My Vault", "Note.md", noteExists: true));
+            "obsidian://open?vault=My%20Vault&file=my%20note",
+            ObsidianUri.ForNote("My Vault", "my note.md", noteExists: true));
+        Assert.Equal(
+            "obsidian://open?vault=My%20Vault&file=my%20folder%2Fmy%20note",
+            ObsidianUri.ForNote("My Vault", "my folder/my note.md", noteExists: true));
     }
 
     [Fact]
@@ -283,7 +286,8 @@ public sealed class DockBandTests
         var page = Assert.IsAssignableFrom<IListPage>(band.Command);
         var item = Assert.Single(page.GetItems());
         Assert.EndsWith("Deep work", item.Title);
-        Assert.True(item.Subtitle.EndsWith(" · Now", StringComparison.Ordinal) || item.Subtitle.EndsWith(" · Next", StringComparison.Ordinal));
+        var firstSubtitleLine = item.Subtitle.Split('\n')[0];
+        Assert.True(firstSubtitleLine.EndsWith(" · Now", StringComparison.Ordinal) || firstSubtitleLine.EndsWith(" · Next", StringComparison.Ordinal));
         Assert.Equal(item.Title, provider.BandTitle);
         Assert.Equal(item.Subtitle, provider.BandSubtitle);
     }

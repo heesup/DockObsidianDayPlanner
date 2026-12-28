@@ -98,8 +98,8 @@ internal static class ObsidianUri
             file = file[..^3];
         }
 
-        // Escape each path segment but keep the slashes, as Obsidian's examples write it.
-        var escaped = string.Join("/", file.Split('/').Select(Uri.EscapeDataString));
-        return $"obsidian://open?vault={vault}&file={escaped}";
+        // The relative path is one query value, so its slashes are escaped too, as in
+        // Obsidian's own example: obsidian://open?vault=my%20vault&file=path%2Fto%2Fmy%20note
+        return $"obsidian://open?vault={vault}&file={Uri.EscapeDataString(file)}";
     }
 }

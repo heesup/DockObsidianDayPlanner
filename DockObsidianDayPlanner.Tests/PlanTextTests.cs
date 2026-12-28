@@ -16,7 +16,7 @@ public sealed class PlanTextTests
         var text = PlanText.Describe(reading, At(11, 5));
 
         Assert.Equal("1h 55m · Write the report", text.Title);
-        Assert.Equal("11:02-13:00 · Now", text.Subtitle);
+        Assert.Equal("11:02-13:00 Write the report · Now", text.Subtitle);
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public sealed class PlanTextTests
         var text = PlanText.Describe(reading, At(13, 28));
 
         Assert.Equal("in 32m · Interview", text.Title);
-        Assert.Equal("14:00-15:00 · Next", text.Subtitle);
+        Assert.Equal("14:00-15:00 Interview · Next", text.Subtitle);
     }
 
     [Fact]
@@ -61,13 +61,51 @@ public sealed class PlanTextTests
     }
 
     [Fact]
+    public void TooltipListsTheRunningBlockThenTheRestOfTheDayInTimeOrder()
+    {
+        var reading = Reading(
+            new PlanEntry(At(16, 30), At(17, 30), "Review", false),
+            new PlanEntry(At(11, 2), At(13, 0), "Write the report", false),
+            new PlanEntry(At(9, 0), At(10, 0), "Morning run", true),
+            new PlanEntry(At(14, 0), At(15, 0), "Interview prep", false));
+
+        var text = PlanText.Describe(reading, At(11, 5));
+
+        Assert.Equal("1h 55m · Write the report", text.Title);
+        Assert.Equal(
+            "11:02-13:00 Write the report · Now\n" +
+            "09:00-10:00 Morning run · done\n" +
+            "14:00-15:00 Interview prep\n" +
+            "16:30-17:30 Review",
+            text.Subtitle);
+    }
+
+    [Fact]
+    public void TooltipWhenWaitingForTheNextBlockStillListsTheWholeDay()
+    {
+        var reading = Reading(
+            new PlanEntry(At(14, 0), At(15, 0), "Interview prep", false),
+            new PlanEntry(At(9, 0), At(10, 0), "Morning run", true),
+            new PlanEntry(At(16, 30), At(17, 30), "", false));
+
+        var text = PlanText.Describe(reading, At(13, 40));
+
+        Assert.Equal("in 20m · Interview prep", text.Title);
+        Assert.Equal(
+            "14:00-15:00 Interview prep · Next\n" +
+            "09:00-10:00 Morning run · done\n" +
+            "16:30-17:30",
+            text.Subtitle);
+    }
+
+    [Fact]
     public void PastBlocksShowThatNothingIsLeftToday()
     {
         var reading = Reading(new PlanEntry(At(11, 2), At(13, 0), "Work", false));
 
         var text = PlanText.Describe(reading, At(15, 0));
 
-        Assert.Equal(new BandText("No more plans today", "Last block ended at 13:00"), text);
+        Assert.Equal(new BandText("No more plans today", "Last block ended at 13:00\n11:02-13:00 Work"), text);
     }
 
     [Fact]
@@ -79,7 +117,8 @@ public sealed class PlanTextTests
 
         var text = PlanText.Describe(reading, At(11, 30));
 
-        Assert.Equal(new BandText("All done today", "2 done"), text);
+        Assert.Equal("All done today", text.Title);
+        Assert.Equal("2 done\n09:00-10:00 A · done\n11:00-12:00 B · done", text.Subtitle);
     }
 
     [Fact]

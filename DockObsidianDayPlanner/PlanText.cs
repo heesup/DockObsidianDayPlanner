@@ -23,7 +23,10 @@ internal readonly record struct BandText(string Title, string Subtitle);
 
 /// <summary>
 /// The words on the Dock band: the time left in the running block (or until the next
-/// one starts) and its task on the first line, the block's time range on the second.
+/// one starts) and its task on the first line, then the running block's time range and the
+/// rest of today's schedule as further subtitle lines.
+/// Command Palette builds the Dock tooltip as "Title newline Subtitle", so the extra
+/// subtitle lines are what the mouse-over tooltip shows as the whole day's plan.
 /// </summary>
 internal static class PlanText
 {
@@ -39,7 +42,8 @@ internal static class PlanText
                 return new BandText("No plans today", "No daily note for today yet");
         }
 
-        var selection = PlanSelection.Select(reading.Entries ?? [], now);
+        var entries = reading.Entries ?? [];
+        var selection = PlanSelection.Select(entries, now);
         switch (selection.Status)
         {
             case PlanStatus.Now:
@@ -47,24 +51,28 @@ internal static class PlanText
                 var entry = selection.Entry!;
                 return new BandText(
                     Lead(Duration(entry.End - now), entry.Title),
-                    $"{Range(entry)} · Now");
+                    WithSchedule($"{ScheduleLine(entry)} · Now", entries, entry));
             }
             case PlanStatus.Next:
             {
                 var entry = selection.Entry!;
                 return new BandText(
                     Lead($"in {Duration(entry.Start - now)}", entry.Title),
-                    $"{Range(entry)} · Next");
+                    WithSchedule($"{ScheduleLine(entry)} · Next", entries, entry));
             }
             case PlanStatus.DoneToday:
             {
                 if (selection.CompletedCount == selection.EntryCount)
                 {
-                    return new BandText("All done today", $"{selection.CompletedCount} done");
+                    return new BandText(
+                        "All done today",
+                        WithSchedule($"{selection.CompletedCount} done", entries, focus: null));
                 }
 
                 var ended = (selection.LastEnd ?? now).ToString("HH:mm", CultureInfo.InvariantCulture);
-                return new BandText("No more plans today", $"Last block ended at {ended}");
+                return new BandText(
+                    "No more plans today",
+                    WithSchedule($"Last block ended at {ended}", entries, focus: null));
             }
             default:
                 return new BandText("No plans today", "Obsidian Day Planner");
@@ -82,6 +90,34 @@ internal static class PlanText
     /// <summary>The block's time range as the daily note writes it ("11:02-13:00").</summary>
     public static string Range(PlanEntry entry) =>
         $"{entry.Start.ToString("HH:mm", CultureInfo.InvariantCulture)}-{entry.End.ToString("HH:mm", CultureInfo.InvariantCulture)}";
+
+    /// <summary>One schedule line for the tooltip: time range first, then the task, in time order.</summary>
+    public static string ScheduleLine(PlanEntry entry)
+    {
+        var line = string.IsNullOrWhiteSpace(entry.Title) ? Range(entry) : $"{Range(entry)} {entry.Title}";
+        return entry.Completed ? $"{line} · done" : line;
+    }
+
+    /// <summary>
+    /// The block in focus ("11:02-13:00 Finish the report · Now") first, then every other
+    /// block of the day in time order. The first line is what a Dock that shows subtitles
+    /// displays in the band; all lines are shown in the tooltip.
+    /// </summary>
+    private static string WithSchedule(string focusLine, IReadOnlyList<PlanEntry> entries, PlanEntry? focus)
+    {
+        var lines = new List<string> { focusLine };
+        foreach (var entry in entries.OrderBy(entry => entry.Start).ThenBy(entry => entry.End))
+        {
+            if (focus is not null && ReferenceEquals(entry, focus))
+            {
+                continue;
+            }
+
+            lines.Add(ScheduleLine(entry));
+        }
+
+        return string.Join("\n", lines);
+    }
 
     /// <summary>A countdown rounded up to whole minutes, so a running block never reads "0m left".</summary>
     internal static string Duration(TimeSpan span)
