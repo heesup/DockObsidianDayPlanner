@@ -1,0 +1,9 @@
+**/bin/
+**/obj/
+*.cer
+*.pfx
+*.msix
+*.msixbundle
+.vs/
+dist/
+TestResults/
