@@ -4,6 +4,12 @@ A PowerToys Command Palette extension that puts what is happening **now** in you
 
 The band reads today's daily note directly from the vault and shows how long is left in the running block and its task on the first line (`1h 55m · Finish the report`), with the block's time range on the second. When a block ends it moves on to the next one; when you tick a task off it moves on too. Click the band to open today's daily note in Obsidian.
 
+## Examples
+
+Illustrative previews rendered from the extension's wording (not live screenshots). The band sits in the Dock's End region, next to the clock.
+
+![Top dock in Compact size with the highlighted Day Planner band next to the clock](screenshots/dock-next-to-clock.png)
+
 | Situation | Band title | Band subtitle |
 |---|---|---|
 | A block is running | `1h 55m · Finish the report` | `11:02-13:00 · Now` |
@@ -14,7 +20,11 @@ The band reads today's daily note directly from the vault and shows how long is 
 | Today's daily note does not exist yet | `No plans today` | `No daily note for today yet` |
 | Vault not found | `Day planner —` | `Obsidian vault not found` |
 
-A Dock anchored **Top** or **Bottom** with **Size: Compact** hides subtitles, so only the title line — the time left and the task — shows there. The time range and the `Now`/`Next` label are on the subtitle whenever the Dock shows subtitles (**Size: Default**, or a vertical Left/Right Dock). The Dock cuts band titles at a fixed width with an ellipsis, so the countdown comes first and long task names may be shortened.
+![Band wording for each state in the default two-line dock size](screenshots/band-states.png)
+
+On a Dock anchored **Top** or **Bottom** with **Size: Compact** (the default) subtitles are hidden, so only the title line shows there. The time range and the `Now`/`Next` label are on the subtitle whenever the Dock shows subtitles (**Size: Default**, or a vertical Left/Right Dock). The Dock also cuts band titles at a fixed width with an ellipsis, so the countdown comes first and long task names may be shortened.
+
+![Single-line titles as shown in Compact size](screenshots/band-compact.png)
 
 The band follows the Day Planner note format:
 
@@ -26,14 +36,16 @@ The band follows the Day Planner note format:
 
 A task without an end time gets one the way the Day Planner plugin gives it one: stretched to the next timed task when **Stretch task until next one in timeline** (`extendDurationUntilNext`) is on, otherwise `defaultDurationMinutes` long. `14:00` and `2:00 PM` style times, and blocks that run past midnight (`23:00 - 00:30`), are understood too. Completed tasks (`- [x]`) are skipped for the band.
 
-## Development setup
+## Build
 
-There is no installer yet, so the extension is built from source.
+There is no installer yet, so the extension is built from source with the .NET SDK; Visual Studio is not needed.
+
+### Requirements
 
 | Needed | Why | `setup.ps1` installs it |
 |---|---|---|
-| Windows 11 | The Dock | no |
-| .NET 10 SDK, `10.0.401` or a later 10.0 feature band | Builds the project | yes |
+| Windows 11 (x64 or ARM64) | The Dock | no |
+| .NET 10 SDK, `10.0.401` or a later 10.0 feature band | Builds the project (`global.json` pins `10.0.401`, rolling forward within 10.0) | yes |
 | Developer Mode | `build-and-install.ps1` registers an unsigned development package | turns it on when run as administrator |
 | PowerToys with Command Palette 0.9 or newer, Dock enabled | Hosts the extension | yes |
 | Obsidian with the Day Planner plugin and daily notes | The daily note the band reads | yes |
@@ -45,15 +57,41 @@ The Windows SDK is not needed. The project targets `net10.0-windows10.0.26100.0`
 ./setup.ps1              # install what is missing with winget
 ```
 
-To build and run the tests without installing, run `./build.ps1`.
+### Build and test
 
-## Install
+From the repository root, in PowerShell:
 
 ```powershell
-./build-and-install.ps1
+./build.ps1
 ```
 
-This builds, publishes, registers the package for the current user in development mode and restarts Command Palette. Then add the **Day planner (Obsidian)** band, listed under **Dock Obsidian Day Planner**, in Command Palette **Settings → Dock → Bands**. Enabling the extension does not put the band on the Dock by itself.
+`build.ps1` runs these three steps and stops on the first failure:
+
+```powershell
+dotnet restore DockObsidianDayPlanner/DockObsidianDayPlanner.csproj
+dotnet build DockObsidianDayPlanner/DockObsidianDayPlanner.csproj -c Release --no-restore
+dotnet test DockObsidianDayPlanner.Tests/DockObsidianDayPlanner.Tests.csproj -c Release
+```
+
+The build output is `DockObsidianDayPlanner\bin\Release\net10.0-windows10.0.26100.0\DockObsidianDayPlanner.exe`, a framework-dependent app that needs the .NET 10 runtime.
+
+### Publish
+
+```powershell
+dotnet publish DockObsidianDayPlanner/DockObsidianDayPlanner.csproj -c Release -r win-arm64 --self-contained false
+```
+
+Use `-r win-x64` on an Intel or AMD machine. The output lands in `DockObsidianDayPlanner\bin\Release\net10.0-windows10.0.26100.0\<runtime>\publish`.
+
+### Install as a development package
+
+```powershell
+./build-and-install.ps1                   # architecture of this machine
+./build-and-install.ps1 -Architecture x64
+./build-and-install.ps1 -Architecture arm64
+```
+
+The script builds and tests, publishes for the chosen architecture, stops Command Palette and the extension host, stages the package payload under `DockObsidianDayPlanner\bin\msix-staging`, registers it for the current user in development mode (Developer Mode required; no certificate needed) and restarts Command Palette. Then add the **Day planner (Obsidian)** band, listed under **Dock Obsidian Day Planner**, in Command Palette **Settings → Dock → Bands** (or right-click the Dock, choose **Edit Dock**, and add it with **+** in the End region next to the clock). Enabling the extension does not put the band on the Dock by itself.
 
 ## Use
 
@@ -91,7 +129,7 @@ Nothing is written to the vault and no Obsidian CLI or plugin API is used; the e
 ### Good to know
 
 - Calendar events that Day Planner shows from its ICS calendars are not on the band yet; only the timed tasks of the daily note are.
-- A task is treated as completed whenever its checkbox holds anything other than a space (`x`, `X`, `-`, `>` …).
+- A task is treated as completed whenever its checkbox holds anything other than a space (`x`, `X`, `-`, `>` ...).
 - The band shows today only. After midnight it reads the new day's daily note.
 
 ## Acknowledgements
