@@ -22,8 +22,8 @@ internal sealed record PlanReading(
 internal readonly record struct BandText(string Title, string Subtitle);
 
 /// <summary>
-/// The words on the Dock band: the running (or next) block's "HH:mm-HH:mm title"
-/// on the first line, and how long is left or until it starts on the second.
+/// The words on the Dock band: the time left in the running block (or until the next
+/// one starts) and its task on the first line, the block's time range on the second.
 /// </summary>
 internal static class PlanText
 {
@@ -45,12 +45,16 @@ internal static class PlanText
             case PlanStatus.Now:
             {
                 var entry = selection.Entry!;
-                return new BandText(Title(entry), $"Now · {Duration(entry.End - now)} left");
+                return new BandText(
+                    Lead(Duration(entry.End - now), entry.Title),
+                    $"{Range(entry)} · Now");
             }
             case PlanStatus.Next:
             {
                 var entry = selection.Entry!;
-                return new BandText(Title(entry), $"Next · in {Duration(entry.Start - now)}");
+                return new BandText(
+                    Lead($"in {Duration(entry.Start - now)}", entry.Title),
+                    $"{Range(entry)} · Next");
             }
             case PlanStatus.DoneToday:
             {
@@ -68,15 +72,16 @@ internal static class PlanText
     }
 
     /// <summary>
-    /// The band title for a block: its time range followed by the task, if it has one. The
-    /// Dock cuts band titles off at a fixed width, so the range is written without spaces
-    /// around the dash ("11:02-13:00") to leave room for the task.
+    /// The band title: how long is left (or until the block starts) and the task, when the
+    /// block has one. The Dock cuts band titles off at a fixed width, so the countdown
+    /// comes first and the time range moves to the subtitle.
     /// </summary>
-    public static string Title(PlanEntry entry)
-    {
-        var range = $"{entry.Start.ToString("HH:mm", CultureInfo.InvariantCulture)}-{entry.End.ToString("HH:mm", CultureInfo.InvariantCulture)}";
-        return string.IsNullOrWhiteSpace(entry.Title) ? range : $"{range} {entry.Title}";
-    }
+    public static string Lead(string time, string title) =>
+        string.IsNullOrWhiteSpace(title) ? time : $"{time} · {title}";
+
+    /// <summary>The block's time range as the daily note writes it ("11:02-13:00").</summary>
+    public static string Range(PlanEntry entry) =>
+        $"{entry.Start.ToString("HH:mm", CultureInfo.InvariantCulture)}-{entry.End.ToString("HH:mm", CultureInfo.InvariantCulture)}";
 
     /// <summary>A countdown rounded up to whole minutes, so a running block never reads "0m left".</summary>
     internal static string Duration(TimeSpan span)

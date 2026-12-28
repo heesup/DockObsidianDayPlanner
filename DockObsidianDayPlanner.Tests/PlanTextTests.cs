@@ -9,35 +9,36 @@ public sealed class PlanTextTests
     private static PlanReading Reading(params PlanEntry[] entries) => new(PlanReadingKind.Plan, Entries: entries);
 
     [Fact]
-    public void RunningBlockShowsItsTimeTaskAndTimeLeft()
+    public void RunningBlockShowsTimeLeftAndTheTask()
     {
         var reading = Reading(new PlanEntry(At(11, 2), At(13, 0), "Write the report", false));
 
         var text = PlanText.Describe(reading, At(11, 5));
 
-        Assert.Equal("11:02-13:00 Write the report", text.Title);
-        Assert.Equal("Now · 1h 55m left", text.Subtitle);
+        Assert.Equal("1h 55m · Write the report", text.Title);
+        Assert.Equal("11:02-13:00 · Now", text.Subtitle);
     }
 
     [Fact]
-    public void RunningBlockWithoutTitleShowsOnlyTheTimeRange()
+    public void RunningBlockWithoutTitleShowsOnlyTheTimeLeft()
     {
         var reading = Reading(new PlanEntry(At(11, 2), At(13, 0), "", false));
 
         var text = PlanText.Describe(reading, At(11, 5));
 
-        Assert.Equal("11:02-13:00", text.Title);
+        Assert.Equal("1h 55m", text.Title);
+        Assert.Equal("11:02-13:00 · Now", text.Subtitle);
     }
 
     [Fact]
-    public void NextBlockCountsDownToItsStart()
+    public void NextBlockCountsDownToItsStartAndNamesTheTask()
     {
         var reading = Reading(new PlanEntry(At(14, 0), At(15, 0), "Interview", false));
 
         var text = PlanText.Describe(reading, At(13, 28));
 
-        Assert.Equal("14:00-15:00 Interview", text.Title);
-        Assert.Equal("Next · in 32m", text.Subtitle);
+        Assert.Equal("in 32m · Interview", text.Title);
+        Assert.Equal("14:00-15:00 · Next", text.Subtitle);
     }
 
     [Fact]
@@ -47,7 +48,7 @@ public sealed class PlanTextTests
 
         var text = PlanText.Describe(reading, At(12, 59).AddSeconds(30));
 
-        Assert.Equal("Now · 1m left", text.Subtitle);
+        Assert.Equal("1m · Task", text.Title);
     }
 
     [Theory]

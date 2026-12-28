@@ -283,7 +283,7 @@ public sealed class DockBandTests
         var page = Assert.IsAssignableFrom<IListPage>(band.Command);
         var item = Assert.Single(page.GetItems());
         Assert.EndsWith("Deep work", item.Title);
-        Assert.True(item.Subtitle.StartsWith("Now · ", StringComparison.Ordinal) || item.Subtitle.StartsWith("Next · ", StringComparison.Ordinal));
+        Assert.True(item.Subtitle.EndsWith(" · Now", StringComparison.Ordinal) || item.Subtitle.EndsWith(" · Next", StringComparison.Ordinal));
         Assert.Equal(item.Title, provider.BandTitle);
         Assert.Equal(item.Subtitle, provider.BandSubtitle);
     }

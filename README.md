@@ -2,19 +2,19 @@
 
 A PowerToys Command Palette extension that puts what is happening **now** in your Obsidian [Day Planner](https://github.com/ivan-lednev/obsidian-day-planner) daily note on the Dock.
 
-The band reads today's daily note directly from the vault and shows the running time block as `time-task` on its first line, with a live countdown on the second line. When a block ends it moves on to the next one; when you tick a task off it moves on too. Click the band to open today's daily note in Obsidian.
+The band reads today's daily note directly from the vault and shows how long is left in the running block and its task on the first line (`1h 55m · Finish the report`), with the block's time range on the second. When a block ends it moves on to the next one; when you tick a task off it moves on too. Click the band to open today's daily note in Obsidian.
 
 | Situation | Band title | Band subtitle |
 |---|---|---|
-| A block is running | `11:02-13:00 Finish the report` | `Now · 1h 55m left` |
-| Nothing running, next block later today | `14:00-15:00 Interview prep` | `Next · in 32m` |
+| A block is running | `1h 55m · Finish the report` | `11:02-13:00 · Now` |
+| Nothing running, next block later today | `in 32m · Interview prep` | `14:00-15:00 · Next` |
 | Today's blocks are over | `No more plans today` | `Last block ended at 13:00` |
 | Every block is ticked off | `All done today` | `3 done` |
 | No timed blocks today | `No plans today` | `Obsidian Day Planner` |
 | Today's daily note does not exist yet | `No plans today` | `No daily note for today yet` |
 | Vault not found | `Day planner —` | `Obsidian vault not found` |
 
-A Dock anchored **Top** or **Bottom** with **Size: Compact** hides subtitles, so only the title line — the time block and task — shows there. The countdown appears on the subtitle line whenever the Dock shows subtitles (**Size: Default**, or a vertical Left/Right Dock). The Dock also cuts band titles at a fixed width with an ellipsis, which is why the range is written `11:02-13:00` without spaces around the dash.
+A Dock anchored **Top** or **Bottom** with **Size: Compact** hides subtitles, so only the title line — the time left and the task — shows there. The time range and the `Now`/`Next` label are on the subtitle whenever the Dock shows subtitles (**Size: Default**, or a vertical Left/Right Dock). The Dock cuts band titles at a fixed width with an ellipsis, so the countdown comes first and long task names may be shortened.
 
 The band follows the Day Planner note format:
 
