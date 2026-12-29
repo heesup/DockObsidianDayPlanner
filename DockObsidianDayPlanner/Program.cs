@@ -17,6 +17,7 @@ public static class Program
         // Command Palette starts the packaged exe as a COM server.
         if (args.Any(arg => arg.Equals("-RegisterProcessAsComServer", StringComparison.OrdinalIgnoreCase)))
         {
+            PaletteLifetime.ExitWhenPaletteExits();
             ExtensionHostRunner.RunAsync(
                 args,
                 new ExtensionHostRunnerParameters

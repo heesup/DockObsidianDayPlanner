@@ -148,6 +148,7 @@ Nothing is written to the vault and no Obsidian CLI or plugin API is used; the e
 - Calendar events that Day Planner shows from its ICS calendars are not on the band yet; only the timed tasks of the daily note are.
 - A task is treated as completed whenever its checkbox holds anything other than a space (`x`, `X`, `-`, `>` ...).
 - The band shows today only. After midnight it reads the new day's daily note.
+- The extension host exits when the Command Palette process that started it exits. Command Palette otherwise reconnects to a surviving host but stops applying the band's later title changes, which leaves the band on the wording it had when the new palette connected; a fresh host per Command Palette run keeps the band live.
 
 ## Related links
 
